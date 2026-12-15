@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queridos Reyes Magos — Carta Oficial de Rubén</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel Decorative, Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        royal: ['"Cinzel Decorative"', 'serif'],
+                        serifRoyal: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        night: {
+                            950: '#060918',
+                            900: '#0b112b',
+                            800: '#131d47',
+                        },
+                        gold: {
+                            300: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        burgundy: {
+                            700: '#881337',
+                            800: '#6b0f2b',
+                            900: '#4c0519',
+                        },
+                        parchment: {
+                            50: '#fdfbf7',
+                            100: '#f9f3e3',
+                            200: '#f0e2c4',
+                            300: '#e2cb9c',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'twinkle': 'twinkle 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        twinkle: {
+                            '0%, 100%': { opacity: 0.4, transform: 'scale(0.95)' },
+                            '50%': { opacity: 1, transform: 'scale(1.08)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo estrellado nocturno */
+        body {
+            background: radial-gradient(ellipse at top, #131d47 0%, #0b112b 45%, #060918 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Textura sutil de pergamino */
+        .parchment-card {
+            background-color: #fbf6ea;
+            background-image: 
+                radial-gradient(at 15% 15%, rgba(255, 255, 255, 0.8) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(226, 203, 156, 0.45) 0px, transparent 55%),
+                linear-gradient(135deg, #fdfbf7 0%, #f5ebd4 100%);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(217, 119, 6, 0.12);
+        }
+
+        /* Botón dorado brillante */
+        .btn-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.6);
+            filter: brightness(1.06);
+        }
+        .btn-gold:active {
+            transform: translateY(0px);
+        }
+
+        /* Sello de lacre real */
+        .wax-seal {
+            background: radial-gradient(circle at 30% 30%, #be123c, #881337 65%, #4c0519 100%);
+            box-shadow: 0 6px 15px rgba(76, 5, 25, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Canvas del juego responsive */
+        #gameCanvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Scrollbar elegante */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060918;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased relative selection:bg-gold-500 selection:text-night-950">
+
+    <!-- Canvas de fondo para estrellas y nieve mágica -->
+    <canvas id="bgParticles" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Barra superior flotante de controles -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-night-950/75 border-b border-gold-500/20">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl animate-twinkle" aria-hidden="true">🌟</span>
+                <span class="font-royal text-gold-400 text-sm sm:text-base tracking-wider">Correo Real de Oriente</span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón de sonido sintetizado -->
+                <button id="soundToggle" type="button" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-night-800/90 hover:bg-night-800 text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5" title="Activar o silenciar efectos mágicos">
+                    <span id="soundIcon">🔊</span>
+                    <span class="hidden sm:inline" id="soundLabel">Sonido ON</span>
+                </button>
+
+                <!-- Botón Modo Paje Real (para que los Reyes marquen regalos) -->
+                <button id="royalPageToggle" type="button" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-burgundy-800/90 hover:bg-burgundy-700 text-amber-100 border border-gold-400/40 transition flex items-center gap-1.5">
+                    <span>👑</span>
+                    <span id="royalPageText">Modo Paje Real</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 pt-8 pb-20 space-y-12">
+
+        <!-- 1. ENCABEZADO MÁGICO Y CONTADOR -->
+        <section class="text-center space-y-6 pt-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-300 text-xs sm:text-sm font-medium tracking-wide">
+                <span>✨</span>
+                <span>Edición Especial • Melchor, Gaspar y Baltasar</span>
+                <span>✨</span>
+            </div>
+
+            <h1 class="font-royal text-4xl sm:text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-gold-400 to-amber-600 drop-shadow-[0_4px_24px_rgba(251,191,36,0.3)] leading-tight">
+                Queridos Reyes Magos
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-slate-200 text-base sm:text-lg leading-relaxed font-light">
+                ¡Hola Majestades! Soy <strong class="text-gold-300 font-semibold">Rubén</strong>. Este año he puesto todo de mi parte, he trabajado duro y he intentado ser buena persona cada día. 
+                Antes de abrir mi carta oficial con los deseos para esta noche mágica, ¡ayudad a la Estrella de Oriente a recoger energía mágica para el viaje!
+            </p>
+
+            <!-- Contador Dinámico hacia la Noche de Reyes (5 de Enero) -->
+            <div class="max-w-xl mx-auto bg-night-900/80 backdrop-blur-md border border-gold-500/30 rounded-2xl p-4 sm:p-5 shadow-2xl">
+                <p class="text-xs uppercase tracking-[0.2em] text-gold-300/90 mb-3 font-semibold" id="countdownTitle">
+                    Cuenta atrás para la Cabalgata y Noche Mágica
+                </p>
+                <div class="grid grid-cols-4 gap-2 sm:gap-4 text-center" id="countdownGrid">
+                    <div class="bg-night-950/80 rounded-xl p-2.5 border border-gold-500/20">
+                        <span id="cd-days" class="block font-royal text-2xl sm:text-3xl text-gold-400 font-bold">00</span>
+                        <span class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Días</span>
+                    </div>
+                    <div class="bg-night-950/80 rounded-xl p-2.5 border border-gold-500/20">
+                        <span id="cd-hours" class="block font-royal text-2xl sm:text-3xl text-gold-400 font-bold">00</span>
+                        <span class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Horas</span>
+                    </div>
+                    <div class="bg-night-950/80 rounded-xl p-2.5 border border-gold-500/20">
+                        <span id="cd-mins" class="block font-royal text-2xl sm:text-3xl text-gold-400 font-bold">00</span>
+                        <span class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Min</span>
+                    </div>
+                    <div class="bg-night-950/80 rounded-xl p-2.5 border border-gold-500/20">
+                        <span id="cd-secs" class="block font-royal text-2xl sm:text-3xl text-gold-400 font-bold">00</span>
+                        <span class="text-[11px] sm:text-xs text-slate-400 uppercase tracking-wider">Seg</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MINIJUEGO INTERACTIVO: ATRAPA LA MAGIA DE ORIENTE -->
+        <section id="minigameSection" class="bg-night-900/85 backdrop-blur-md border border-gold-500/35 rounded-3xl p-4 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🐫</span>
+                        <h2 class="font-serifRoyal text-2xl sm:text-3xl font-bold text-gold-300">
+                            Desafío Real: El Saco de Oriente
+                        </h2>
+                    </div>
+                    <p class="text-slate-300 text-sm mt-1">
+                        Modo relajado: atrapa <span class="text-gold-400 font-semibold">estrellas (25 pts)</span>, <span class="text-amber-300 font-semibold">coronas (40 pts)</span> y <span class="text-rose-400 font-semibold">regalos (20 pts)</span>. ¡Esquiva el carbón! Consigue <strong class="text-gold-300">100 puntos</strong> para romper el sello.
+                    </p>
+                </div>
+
+                <!-- Barra de progreso de desbloqueo -->
+                <div class="bg-night-950/90 border border-gold-500/25 rounded-2xl p-3 min-w-[220px]">
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-slate-300">Magia reunida:</span>
+                        <span id="unlockProgressText" class="text-gold-400">0 / 100 pts</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-night-800 rounded-full overflow-hidden">
+                        <div id="unlockProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-gold-400 to-yellow-200 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marcadores superiores del juego -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-3">
+                <div class="bg-night-950/80 border border-gold-500/20 rounded-xl py-2 px-3 flex items-center justify-between">
+                    <span class="text-xs sm:text-sm text-slate-400">Puntos</span>
+                    <span id="gameScore" class="font-royal text-lg sm:text-xl text-gold-400 font-bold">0</span>
+                </div>
+                <div class="bg-night-950/80 border border-gold-500/20 rounded-xl py-2 px-3 flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm text-slate-400 shrink-0">Récord</span>
+                    <span id="gameHighScore" class="font-serifRoyal text-sm sm:text-base text-amber-200 font-bold text-right truncate">0 pts por Rubén</span>
+                </div>
+                <div class="bg-night-950/80 border border-gold-500/20 rounded-xl py-2 px-3 flex items-center justify-between">
+                    <span class="text-xs sm:text-sm text-slate-400">Vidas</span>
+                    <span id="gameLives" class="text-base sm:text-lg tracking-widest">❤️❤️❤️</span>
+                </div>
+            </div>
+
+            <!-- Contenedor del Canvas del Minijuego -->
+            <div class="relative w-full h-[350px] sm:h-[400px] rounded-2xl overflow-hidden border-2 border-gold-500/40 bg-gradient-to-b from-[#070b1e] via-[#0f183d] to-[#1a1333] shadow-inner">
+                <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Pantalla de Inicio / Pausa / Game Over sobre el canvas -->
+                <div id="gameOverlay" class="absolute inset-0 bg-night-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center transition-opacity duration-300">
+                    <div id="overlayEmoji" class="text-5xl mb-2 animate-float">🎁</div>
+                    <h3 id="overlayTitle" class="font-serifRoyal text-2xl sm:text-3xl font-bold text-gold-300 mb-1.5">
+                        ¿Ayudas a los Reyes a llenar el saco?
+                    </h3>
+                    <p id="overlayDesc" class="text-slate-300 text-xs sm:text-sm max-w-md mb-4">
+                        Mueve el saco real deslizando el dedo, moviendo el ratón o con las flechas ◀ ▶. ¡Es muy sencillo!
+                    </p>
+
+                    <!-- Campo para guardar el nombre del jugador / récord -->
+                    <div class="w-full max-w-xs mb-5 bg-night-900/90 border border-gold-500/30 rounded-xl p-2.5 flex items-center gap-2">
+                        <label for="playerNameInput" class="text-xs text-gold-300 font-semibold whitespace-nowrap pl-1">Tu nombre:</label>
+                        <input id="playerNameInput" type="text" maxlength="20" value="Rubén" placeholder="Rubén"
+                            class="w-full bg-night-950/90 text-amber-100 text-sm font-medium px-3 py-1.5 rounded-lg border border-gold-500/25 focus:outline-none focus:border-gold-400" />
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="startGameBtn" type="button" class="btn-gold text-night-950 font-bold px-6 py-3 rounded-xl text-sm sm:text-base cursor-pointer">
+                            ✨ ¡Empezar a Jugar!
+                        </button>
+                        <button id="skipToLetterBtn" type="button" class="px-5 py-3 rounded-xl text-sm font-medium text-gold-300 bg-night-800/90 hover:bg-night-800 border border-gold-500/30 transition cursor-pointer">
+                            📜 Ver carta directamente
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles táctiles extra para mayor comodidad en móvil -->
+            <div class="mt-3 flex items-center justify-between gap-3 sm:hidden">
+                <button id="touchLeftBtn" type="button" class="flex-1 py-3 bg-night-800 active:bg-gold-500/30 border border-gold-500/30 rounded-xl text-gold-300 font-bold text-lg select-none">
+                    ◀ Izquierda
+                </button>
+                <button id="touchRightBtn" type="button" class="flex-1 py-3 bg-night-800 active:bg-gold-500/30 border border-gold-500/30 rounded-xl text-gold-300 font-bold text-lg select-none">
+                    Derecha ▶
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. CARTA OFICIAL Y LISTA DE DESEOS (PERGAMINO REAL) -->
+        <section id="letterSection" class="relative transition-all duration-700">
+            
+            <!-- Banner de estado de desbloqueo -->
+            <div id="unlockBanner" class="mb-4 rounded-2xl bg-gradient-to-r from-burgundy-900/90 via-burgundy-800/90 to-burgundy-900/90 border border-gold-400/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <span class="text-2xl" id="lockIcon">🔒</span>
+                    <div>
+                        <p class="font-semibold text-amber-100 text-sm sm:text-base" id="lockStatusTitle">
+                            Pergamino en modo lectura previa
+                        </p>
+                        <p class="text-xs text-amber-200/80" id="lockStatusDesc">
+                            Consigue 100 puntos en el minijuego para romper el sello mágico (¡o ábrelo cuando quieras!).
+                        </p>
+                    </div>
+                </div>
+                <button id="manualUnlockBtn" type="button" class="px-4 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 border border-gold-400/40 text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+                    🪄 Romper sello ahora
+                </button>
+            </div>
+
+            <!-- Pergamino Principal -->
+            <article class="parchment-card text-stone-800 rounded-3xl p-6 sm:p-10 md:p-12 border-2 border-amber-600/40 relative overflow-hidden">
+                
+                <!-- Esquinas decorativas doradas -->
+                <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-amber-700/40 rounded-tl-lg pointer-events-none"></div>
+                <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-amber-700/40 rounded-tr-lg pointer-events-none"></div>
+                <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-amber-700/40 rounded-bl-lg pointer-events-none"></div>
+                <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-amber-700/40 rounded-br-lg pointer-events-none"></div>
+
+                <!-- Cabecera de la Carta -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-800/20 pb-6 mb-8">
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.25em] text-amber-800 font-bold mb-1">
+                            Gran Cancillería de Oriente • Año 2026/2027
+                        </p>
+                        <h2 class="font-serifRoyal text-3xl sm:text-4xl font-bold text-burgundy-900">
+                            Mi Lista de Deseos
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-3 self-start sm:self-center">
+                        <div class="text-right">
+                            <span class="block text-xs text-stone-500">Para Sus Majestades de parte de</span>
+                            <span class="font-serifRoyal font-bold text-lg text-burgundy-800">Rubén</span>
+                        </div>
+                        <div class="wax-seal w-12 h-12 rounded-full flex items-center justify-center text-amber-200 font-royal text-lg font-bold border-2 border-amber-300/40 select-none" title="Sello Real de Oriente — Rubén">
+                            R
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Texto introductorio de la carta -->
+                <div class="prose prose-stone max-w-none mb-8 text-stone-700 leading-relaxed font-serifRoyal text-base sm:text-lg italic">
+                    <p>
+                        «Queridos Reyes Magos, Melchor, Gaspar y Baltasar: soy <strong>Rubén</strong> y un año más espero con muchísima ilusión la noche más mágica del calendario. 
+                        Aquí os dejo mi carta con las cosas que me encantaría recibir si los camellos aún tienen hueco en sus alforjas. 
+                        ¡Os dejaré algo rico para reponer fuerzas!»
+                    </p>
+                </div>
+
+                <!-- Aviso cuando el Modo Paje Real está activo -->
+                <div id="pajeBanner" class="hidden mb-6 p-4 rounded-2xl bg-burgundy-900/10 border border-burgundy-800/30 text-burgundy-900 text-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🕵️‍♂️</span>
+                        <span><strong>Modo Paje Real activo:</strong> Puedes marcar los regalos que ya estén comprados o reservados. Se guardará en este navegador.</span>
+                    </div>
+                    <button id="resetReservationsBtn" type="button" class="text-xs underline font-semibold hover:text-burgundy-700 whitespace-nowrap">
+                        Limpiar marcas
+                    </button>
+                </div>
+
+                <!-- Grid de Tarjetas de Regalos -->
+                <div id="wishlistGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                    <!-- Las tarjetas se renderizan dinámicamente con JavaScript -->
+                </div>
+
+                <!-- Pie de Carta: Firma y Envío Mágico -->
+                <div class="mt-10 pt-8 border-t border-amber-800/20 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="text-center md:text-left">
+                        <p class="text-sm text-stone-600 mb-1">Para Sus Majestades de parte de</p>
+                        <p class="font-royal text-2xl sm:text-3xl text-burgundy-900 font-bold tracking-wide">
+                            Rubén ✨
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+                        <button id="copyLetterBtn" type="button" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-amber-900/10 hover:bg-amber-900/20 text-burgundy-900 font-semibold text-sm border border-amber-800/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>📋</span>
+                            <span>Copiar enlaces</span>
+                        </button>
+
+                        <button id="sendToOrientBtn" type="button" class="w-full sm:w-auto btn-gold text-night-950 font-bold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                            <span>🌠</span>
+                            <span>Firmar y Enviar a Oriente</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-gold-500/15 bg-night-950/80 py-6 text-center text-xs text-slate-400">
+        <p>Hecho con magia estelar para <span class="text-gold-400 font-semibold">Rubén</span> • ¡Feliz Noche de Reyes! 👑🐫🎁</p>
+    </footer>
+
+    <!-- Modal de Certificado Oficial al Enviar la Carta -->
+    <div id="certificateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-night-950/85 backdrop-blur-md">
+        <div class="parchment-card text-stone-800 max-w-lg w-full rounded-3xl p-6 sm:p-8 border-2 border-gold-500 relative text-center shadow-2xl transform transition-all scale-95 opacity-0" id="certificateCard">
+            <div class="wax-seal w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl border-2 border-amber-300">
+                📜
+            </div>
+            <p class="text-xs uppercase tracking-[0.2em] text-amber-800 font-bold mb-1">
+                Acuse de Recibo Oficial
+            </p>
+            <h3 class="font-royal text-2xl sm:text-3xl font-bold text-burgundy-900 mb-3">
+                ¡Carta Recibida en Oriente!
+            </h3>
+            <p class="text-stone-700 font-serifRoyal text-base leading-relaxed mb-5">
+                Los Pajes Reales de <strong>Melchor, Gaspar y Baltasar</strong> confirman que la carta de <strong>Rubén</strong> ha quedado registrada en el Gran Libro Dorado con código <span class="font-mono font-bold bg-amber-900/10 px-2 py-0.5 rounded text-burgundy-900">#REYES-2026-RUBEN</span>.
+            </p>
+            <div class="bg-amber-900/10 rounded-2xl p-3.5 mb-6 text-xs sm:text-sm text-stone-700">
+                ✨ Recuerda dejar los zapatos limpios la noche del 5 de enero y un poco de agua para los camellos.
+            </div>
+            <button id="closeModalBtn" type="button" class="btn-gold text-night-950 font-bold px-8 py-3 rounded-xl text-sm sm:text-base w-full cursor-pointer">
+                ¡Genial, muchas gracias! 👑
+            </button>
+        </div>
+    </div>
+
+    <!-- Notificación Toast flotante (reemplazo elegante de alert) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-night-900/95 border border-gold-400/50 text-amber-100 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
+            <span id="toastIcon">✨</span>
+            <span id="toastMessage">Mensaje mágico</span>
+        </div>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT AUTOCONTENIDA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* =====================================================================
+               1. DATOS DE LOS REGALOS DE RUBÉN
+            ===================================================================== */
+            const WISHLIST_ITEMS = [
+                {
+                    id: 'regalo-amazon-1',
+                    title: 'Regalo sorpresa de Amazon #1',
+                    store: 'Amazon',
+                    badge: '⭐ Deseo Estrella',
+                    icon: '🎁',
+                    description: 'Una sorpresa especial elegida con mucho mimo en Amazon. ¡Pulsad el enlace para descubrir qué se esconde dentro de este paquete!',
+                    url: 'https://amzn.eu/d/0hbSUv7S',
+                    featured: true
+                },
+                {
+                    id: 'regalo-heladera-klarstein',
+                    title: 'Heladera con compresor Klarstein VeroSteel 1.5L',
+                    store: 'Klarstein',
+                    badge: '🍨 Gourmet & Cocina',
+                    icon: '🍦',
+                    description: 'Acabado elegante en acero inoxidable plata (150W). Gracias a su compresor integrado permite preparar helados caseros cremosos sin pre-congelar el recipiente.',
+                    url: 'https://www.klarstein.es/verosteel-1-5l-150w-heladera-con-compresor-plata-p-10048670.html',
+                    featured: false
+                },
+                {
+                    id: 'regalo-amazon-2',
+                    title: 'Regalo sorpresa de Amazon #2',
+                    store: 'Amazon',
+                    badge: '✨ Imprescindible',
+                    icon: '📦',
+                    description: 'Segundo artículo seleccionado en Amazon para completar la lista de este año. ¡Directo al saco real!',
+                    url: 'https://amzn.eu/d/0ivHshCA',
+                    featured: false
+                },
+                {
+                    id: 'regalo-flor-sal-cadiz',
+                    title: 'Flor de sal marina ecológica Bahía de Cádiz',
+                    store: 'Ecovidasolar',
+                    badge: '🌿 Artesanal & Eco',
+                    icon: '🧂',
+                    description: 'Auténtica flor de sal recolectada artesanalmente en las salinas ecológicas de la Bahía de Cádiz. El toque gourmet perfecto para realzar cualquier receta.',
+                    url: 'https://www.ecovidasolar.es/1000000781-flor-sal-marina-ecologica-bahia-cadiz.html',
+                    featured: false
+                },
+                {
+                    id: 'regalo-decathlon',
+                    title: 'Equipamiento deportivo Decathlon',
+                    store: 'Decathlon',
+                    badge: '🏅 Deporte & Aventura',
+                    icon: '⚡',
+                    description: 'Material deportivo escogido en Decathlon para mantenerse activo, entrenar con comodidad y disfrutar al máximo al aire libre.',
+                    url: 'https://www.decathlon.es/p/_/R-p-189511?mc=8978881',
+                    featured: false
+                }
+            ];
+
+            /* =====================================================================
+               2. SISTEMA DE SONIDO SINTETIZADO (WEB AUDIO API)
+            ===================================================================== */
+            let soundEnabled = true;
+            let audioCtx = null;
+
+            function initAudio() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playMagicSound(type = 'catch') {
+                if (!soundEnabled) return;
+                try {
+                    initAudio();
+                    if (!audioCtx) return;
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    const now = audioCtx.currentTime;
+
+                    if (type === 'catch') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(587.33, now); // D5
+                        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12); // A5
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                        osc.start(now);
+                        osc.stop(now + 0.18);
+                    } else if (type === 'bonus') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(659.25, now); // E5
+                        osc.frequency.setValueAtTime(830.61, now + 0.07); // G#5
+                        osc.frequency.setValueAtTime(1046.50, now + 0.14); // C6
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                        osc.start(now);
+                        osc.stop(now + 0.3);
+                    } else if (type === 'coal') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(160, now);
+                        osc.frequency.exponentialRampToValueAtTime(65, now + 0.25);
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                        osc.start(now);
+                        osc.stop(now + 0.26);
+                    } else if (type === 'fanfare') {
+                        const notes = [523.25, 659.25, 783.99, 1046.50];
+                        notes.forEach((freq, idx) => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.type = 'triangle';
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+                            g.gain.setValueAtTime(0.16, now + idx * 0.1);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.45);
+                            o.start(now + idx * 0.1);
+                            o.stop(now + idx * 0.1 + 0.45);
+                        });
+                    }
+                } catch (e) {
+                    // Ignorar errores de audio en navegadores restrictivos
+                }
+            }
+
+            const soundToggleBtn = document.getElementById('soundToggle');
+            const soundIcon = document.getElementById('soundIcon');
+            const soundLabel = document.getElementById('soundLabel');
+
+            soundToggleBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+                soundLabel.textContent = soundEnabled ? 'Sonido ON' : 'Silencio';
+                if (soundEnabled) playMagicSound('catch');
+            });
+
+            /* =====================================================================
+               3. NOTIFICACIONES TOAST ELEGANTES
+            ===================================================================== */
+            let toastTimeout;
+            function showToast(message, icon = '✨') {
+                const toast = document.getElementById('toastNotification');
+                document.getElementById('toastMessage').textContent = message;
+                document.getElementById('toastIcon').textContent = icon;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3200);
+            }
+
+            /* =====================================================================
+               4. CONTADOR DINÁMICO HACIA LA NOCHE DE REYES (5 DE ENERO)
+            ===================================================================== */
+            function updateCountdown() {
+                const now = new Date();
+                let targetYear = now.getFullYear();
+                // Si ya pasamos el 6 de enero, apuntar al 5 de enero del año siguiente
+                if (now.getMonth() > 0 || (now.getMonth() === 0 && now.getDate() > 6)) {
+                    targetYear += 1;
+                }
+                const targetDate = new Date(targetYear, 0, 5, 19, 0, 0); // 5 de enero a las 19:00
+                const diff = targetDate - now;
+
+                if (diff <= 0) {
+                    document.getElementById('countdownTitle').textContent = '✨ ¡Sus Majestades ya están repartiendo regalos! ✨';
+                    ['cd-days', 'cd-hours', 'cd-mins', 'cd-secs'].forEach(id => {
+                        document.getElementById(id).textContent = '00';
+                    });
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / 1000 / 60) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+                document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+                document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+            }
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            /* =====================================================================
+               5. GESTIÓN DE LA LISTA DE DESEOS Y MODO PAJE REAL (LOCALSTORAGE)
+            ===================================================================== */
+            const STORAGE_KEY_RESERVED = 'reyes_ruben_reserved_v1';
+            const STORAGE_KEY_UNLOCKED = 'reyes_ruben_unlocked_v1';
+            const STORAGE_KEY_BEST_SCORE = 'bestScore';
+            const STORAGE_KEY_BEST_PLAYER = 'bestPlayer';
+
+            let reservedIds = JSON.parse(localStorage.getItem(STORAGE_KEY_RESERVED) || '[]');
+            let isLetterUnlocked = localStorage.getItem(STORAGE_KEY_UNLOCKED) === 'true';
+            let isRoyalPageMode = false;
+
+            function saveReservations() {
+                localStorage.setItem(STORAGE_KEY_RESERVED, JSON.stringify(reservedIds));
+            }
+
+            function renderWishlist() {
+                const grid = document.getElementById('wishlistGrid');
+                grid.innerHTML = '';
+
+                WISHLIST_ITEMS.forEach((item, index) => {
+                    const isReserved = reservedIds.includes(item.id);
+                    const card = document.createElement('div');
+                    card.className = `group relative rounded-2xl p-5 sm:p-6 transition-all duration-300 border flex flex-col justify-between ${
+                        item.featured 
+                            ? 'md:col-span-2 bg-gradient-to-br from-amber-50 via-[#fbf3dc] to-amber-100/80 border-amber-500/50 shadow-md' 
+                            : 'bg-white/75 hover:bg-white/95 border-amber-800/20 shadow-sm hover:shadow-md'
+                    } ${isReserved && isRoyalPageMode ? 'ring-2 ring-emerald-600/60 bg-emerald-50/60' : ''}`;
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide ${
+                                    item.featured 
+                                        ? 'bg-burgundy-800 text-amber-200' 
+                                        : 'bg-amber-900/10 text-burgundy-900'
+                                }">
+                                    ${item.badge}
+                                </span>
+                                <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">
+                                    Deseo #${index + 1} • ${item.store}
+                                </span>
+                            </div>
+
+                            <div class="flex items-start gap-3.5 mb-3">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-600/25 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
+                                    ${item.icon}
+                                </div>
+                                <div>
+                                    <h3 class="font-serifRoyal text-lg sm:text-xl font-bold text-stone-900 leading-snug">
+                                        ${item.title}
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                                ${item.description}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-amber-900/10">
+                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" 
+                               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-50 bg-burgundy-800 hover:bg-burgundy-700 transition shadow-sm flex-1 sm:flex-initial">
+                                <span>Ver producto en ${item.store}</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+
+                            ${isRoyalPageMode ? `
+                                <button type="button" data-reserve-id="${item.id}"
+                                    class="reserve-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                        isReserved 
+                                            ? 'bg-emerald-700 text-white border-emerald-800' 
+                                            : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-300'
+                                    }">
+                                    <span>${isReserved ? '✅ ¡En el saco!' : '👑 Marcar conseguido'}</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                // Listeners para botones de reserva en Modo Paje Real
+                document.querySelectorAll('.reserve-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-reserve-id');
+                        if (reservedIds.includes(id)) {
+                            reservedIds = reservedIds.filter(item => item !== id);
+                            showToast('Regalo desmarcado de la lista real', '👑');
+                        } else {
+                            reservedIds.push(id);
+                            playMagicSound('catch');
+                            showToast('¡Regalo marcado como conseguido por los Reyes!', '🎁');
+                        }
+                        saveReservations();
+                        renderWishlist();
+                    });
+                });
+            }
+
+            // Alternar Modo Paje Real
+            const royalPageToggle = document.getElementById('royalPageToggle');
+            const royalPageText = document.getElementById('royalPageText');
+            const pajeBanner = document.getElementById('pajeBanner');
+
+            royalPageToggle.addEventListener('click', () => {
+                isRoyalPageMode = !isRoyalPageMode;
+                if (isRoyalPageMode) {
+                    royalPageText.textContent = 'Salir Modo Paje';
+                    royalPageToggle.classList.add('ring-2', 'ring-gold-400');
+                    pajeBanner.classList.remove('hidden');
+                    showToast('Modo Paje Real activado: ya puedes marcar regalos', '🕵️‍♂️');
+                } else {
+                    royalPageText.textContent = 'Modo Paje Real';
+                    royalPageToggle.classList.remove('ring-2', 'ring-gold-400');
+                    pajeBanner.classList.add('hidden');
+                }
+                renderWishlist();
+            });
+
+            document.getElementById('resetReservationsBtn').addEventListener('click', () => {
+                reservedIds = [];
+                saveReservations();
+                renderWishlist();
+                showToast('Todas las marcas de Paje Real han sido limpiadas', '🧹');
+            });
+
+            function updateUnlockUI(fromGame = false) {
+                const lockIcon = document.getElementById('lockIcon');
+                const lockTitle = document.getElementById('lockStatusTitle');
+                const lockDesc = document.getElementById('lockStatusDesc');
+                const manualBtn = document.getElementById('manualUnlockBtn');
+
+                if (isLetterUnlocked) {
+                    lockIcon.textContent = '🔓';
+                    lockTitle.textContent = '¡Sello Real Desbloqueado! Carta Oficial Abierta';
+                    lockDesc.textContent = 'La magia de Oriente ha iluminado los deseos de Rubén.';
+                    manualBtn.classList.add('hidden');
+                    if (fromGame) {
+                        playMagicSound('fanfare');
+                        launchConfettiBurst();
+                        showToast('¡Enhorabuena! Has desbloqueado el sello de la carta', '🌟');
+                    }
+                }
+            }
+
+            document.getElementById('manualUnlockBtn').addEventListener('click', () => {
+                isLetterUnlocked = true;
+                localStorage.setItem(STORAGE_KEY_UNLOCKED, 'true');
+                updateUnlockUI(true);
+            });
+
+            document.getElementById('skipToLetterBtn').addEventListener('click', () => {
+                document.getElementById('letterSection').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            renderWishlist();
+            updateUnlockUI(false);
+
+            /* =====================================================================
+               6. COPIAR ENLACES Y ENVIAR CARTA A ORIENTE
+            ===================================================================== */
+            document.getElementById('copyLetterBtn').addEventListener('click', () => {
+                const textLines = [
+                    '👑 CARTA DE LOS REYES MAGOS - RUBÉN 👑\n',
+                    ...WISHLIST_ITEMS.map((item, i) => `${i + 1}. ${item.title} (${item.store}):\n   ${item.url}`)
+                ].join('\n\n');
+
+                const textarea = document.createElement('textarea');
+                textarea.value = textLines;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    playMagicSound('catch');
+                    showToast('¡Lista y enlaces copiados al portapapeles!', '📋');
+                } catch (err) {
+                    showToast('No se pudo copiar automáticamente', '⚠️');
+                }
+                document.body.removeChild(textarea);
+            });
+
+            // Modal Certificado
+            const certModal = document.getElementById('certificateModal');
+            const certCard = document.getElementById('certificateCard');
+
+            document.getElementById('sendToOrientBtn').addEventListener('click', () => {
+                playMagicSound('fanfare');
+                launchConfettiBurst();
+                certModal.classList.remove('hidden');
+                certModal.classList.add('flex');
+                setTimeout(() => {
+                    certCard.classList.remove('scale-95', 'opacity-0');
+                    certCard.classList.add('scale-100', 'opacity-100');
+                }, 20);
+            });
+
+            document.getElementById('closeModalBtn').addEventListener('click', () => {
+                certCard.classList.add('scale-95', 'opacity-0');
+                certCard.classList.remove('scale-100', 'opacity-100');
+                setTimeout(() => {
+                    certModal.classList.add('hidden');
+                    certModal.classList.remove('flex');
+                }, 200);
+            });
+
+            /* =====================================================================
+               7. MINIJUEGO INTERACTIVO: EL SACO DE ORIENTE (MODO RELAJADO)
+            ===================================================================== */
+            const gameCanvas = document.getElementById('gameCanvas');
+            const ctx = gameCanvas.getContext('2d');
+            const gameOverlay = document.getElementById('gameOverlay');
+            const startGameBtn = document.getElementById('startGameBtn');
+            const playerNameInput = document.getElementById('playerNameInput');
+
+            let gameRunning = false;
+            let score = 0;
+            let bestScore = parseInt(localStorage.getItem(STORAGE_KEY_BEST_SCORE) || '0', 10);
+            let bestPlayer = localStorage.getItem(STORAGE_KEY_BEST_PLAYER) || 'Rubén';
+            let lives = 3;
+            let items = [];
+            let floatingTexts = [];
+            let spawnTimer = 0;
+            let keysPressed = { left: false, right: false };
+
+            // Inicializar input con el último jugador que batió el récord
+            playerNameInput.value = bestPlayer;
+
+            const player = {
+                x: 0,
+                y: 0,
+                width: 96, // Saco más ancho para recoger fácilmente
+                height: 58,
+                speed: 9.5
+            };
+
+            function resizeGameCanvas() {
+                const rect = gameCanvas.parentElement.getBoundingClientRect();
+                gameCanvas.width = rect.width;
+                gameCanvas.height = rect.height;
+                player.y = gameCanvas.height - player.height - 14;
+                if (player.x === 0 || player.x > gameCanvas.width - player.width) {
+                    player.x = (gameCanvas.width - player.width) / 2;
+                }
+            }
+            window.addEventListener('resize', resizeGameCanvas);
+            resizeGameCanvas();
+
+            // Controles de Teclado
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = true;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = true;
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = false;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = false;
+            });
+
+            // Botones táctiles en móvil
+            const touchLeftBtn = document.getElementById('touchLeftBtn');
+            const touchRightBtn = document.getElementById('touchRightBtn');
+            touchLeftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keysPressed.left = true; });
+            touchLeftBtn.addEventListener('touchend', () => { keysPressed.left = false; });
+            touchRightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keysPressed.right = true; });
+            touchRightBtn.addEventListener('touchend', () => { keysPressed.right = false; });
+
+            // Control directo con Ratón y Dedo sobre el Canvas
+            function movePlayerToClientX(clientX) {
+                if (!gameRunning) return;
+                const rect = gameCanvas.getBoundingClientRect();
+                const relX = clientX - rect.left;
+                player.x = Math.max(0, Math.min(gameCanvas.width - player.width, relX - player.width / 2));
+            }
+
+            gameCanvas.addEventListener('mousemove', (e) => movePlayerToClientX(e.clientX));
+            gameCanvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    movePlayerToClientX(e.touches[0].clientX);
+                }
+            }, { passive: true });
+            gameCanvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    movePlayerToClientX(e.touches[0].clientX);
+                }
+            }, { passive: true });
+
+            function updateGameHUD() {
+                document.getElementById('gameScore').textContent = score;
+                document.getElementById('gameHighScore').textContent = `${bestScore} pts por ${bestPlayer}`;
+                document.getElementById('gameLives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+
+                const capped = Math.min(100, score);
+                document.getElementById('unlockProgressText').textContent = `${capped} / 100 pts`;
+                document.getElementById('unlockProgressBar').style.width = `${capped}%`;
+
+                if (score >= 100 && !isLetterUnlocked) {
+                    isLetterUnlocked = true;
+                    localStorage.setItem(STORAGE_KEY_UNLOCKED, 'true');
+                    updateUnlockUI(true);
+                }
+            }
+            updateGameHUD();
+
+            function spawnFallingItem() {
+                const rand = Math.random();
+                let typeObj;
+                // Mucho menos carbón (solo 12%), caída más lenta y mayor puntuación
+                if (rand < 0.12) {
+                    typeObj = { type: 'coal', emoji: '🪨', points: 0, speed: 2.0 + Math.random() * 1.1 };
+                } else if (rand < 0.52) {
+                    typeObj = { type: 'gift', emoji: '🎁', points: 20, speed: 1.8 + Math.random() * 1.0 };
+                } else if (rand < 0.85) {
+                    typeObj = { type: 'star', emoji: '🌟', points: 25, speed: 2.1 + Math.random() * 1.1 };
+                } else {
+                    typeObj = { type: 'crown', emoji: '👑', points: 40, speed: 2.4 + Math.random() * 1.2 };
+                }
+
+                // Escalado de velocidad muy suave y relajado
+                const speedMultiplier = 1 + Math.min(0.35, score / 600);
+                items.push({
+                    ...typeObj,
+                    x: 30 + Math.random() * (gameCanvas.width - 60),
+                    y: -30,
+                    radius: 22,
+                    speed: typeObj.speed * speedMultiplier,
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+
+            function addFloatingText(text, x, y, color) {
+                floatingTexts.push({ text, x, y, color, alpha: 1, vy: -1.4 });
+            }
+
+            function getSanitizedPlayerName() {
+                const raw = playerNameInput.value.trim();
+                return raw.length > 0 ? raw : 'Rubén';
+            }
+
+            function startGame() {
+                initAudio();
+                resizeGameCanvas();
+                score = 0;
+                lives = 3;
+                items = [];
+                floatingTexts = [];
+                spawnTimer = 0;
+                gameRunning = true;
+                gameOverlay.classList.add('opacity-0', 'pointer-events-none');
+                updateGameHUD();
+            }
+
+            function endGame() {
+                gameRunning = false;
+                const currentPlayer = getSanitizedPlayerName();
+                let beatRecord = false;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestPlayer = currentPlayer;
+                    localStorage.setItem(STORAGE_KEY_BEST_SCORE, String(bestScore));
+                    localStorage.setItem(STORAGE_KEY_BEST_PLAYER, bestPlayer);
+                    beatRecord = true;
+                    launchConfettiBurst();
+                    playMagicSound('fanfare');
+                }
+                updateGameHUD();
+
+                document.getElementById('overlayEmoji').textContent = beatRecord ? '👑' : (score >= 100 ? '🏆' : '🐫');
+                document.getElementById('overlayTitle').textContent = beatRecord
+                    ? `¡Nuevo Récord de ${bestPlayer}! (${score} pts)`
+                    : (score >= 100 ? `¡Misión Cumplida! (${score} pts)` : `¡Buen intento, ${currentPlayer}! (${score} pts)`);
+                document.getElementById('overlayDesc').textContent = beatRecord
+                    ? `¡Enhorabuena! Has dejado el listón en ${bestScore} puntos. Puedes cambiar el nombre abajo si juega otra persona.`
+                    : `Récord actual: ${bestScore} pts por ${bestPlayer}. ¡Vuelve a intentarlo o baja para ver la carta de Rubén!`;
+                startGameBtn.textContent = '🔄 Volver a Jugar';
+                gameOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            }
+
+            startGameBtn.addEventListener('click', startGame);
+
+            function drawGameScene() {
+                ctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+                // Silueta decorativa de dunas del desierto en la parte inferior
+                ctx.fillStyle = 'rgba(217, 119, 6, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(0, gameCanvas.height);
+                ctx.quadraticCurveTo(gameCanvas.width * 0.3, gameCanvas.height - 45, gameCanvas.width * 0.65, gameCanvas.height - 15);
+                ctx.quadraticCurveTo(gameCanvas.width * 0.85, gameCanvas.height - 5, gameCanvas.width, gameCanvas.height - 35);
+                ctx.lineTo(gameCanvas.width, gameCanvas.height);
+                ctx.closePath();
+                ctx.fill();
+
+                // Dibujar Jugador (Saco Real de Regalos más amplio)
+                ctx.save();
+                ctx.font = '52px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+                ctx.shadowBlur = 18;
+                ctx.fillText('🎒', player.x + player.width / 2, player.y + player.height / 2);
+                ctx.restore();
+
+                // Dibujar objetos cayendo
+                items.forEach(item => {
+                    ctx.save();
+                    ctx.font = '32px serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if (item.type !== 'coal') {
+                        ctx.shadowColor = 'rgba(253, 224, 71, 0.55)';
+                        ctx.shadowBlur = 12;
+                    }
+                    ctx.fillText(item.emoji, item.x, item.y);
+                    ctx.restore();
+                });
+
+                // Dibujar textos flotantes de puntuación
+                floatingTexts.forEach(ft => {
+                    ctx.save();
+                    ctx.globalAlpha = ft.alpha;
+                    ctx.font = 'bold 18px Inter, sans-serif';
+                    ctx.fillStyle = ft.color;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                    ctx.restore();
+                });
+            }
+
+            function updateGameLogic() {
+                if (!gameRunning) return;
+
+                // Movimiento por teclado/botones
+                if (keysPressed.left) player.x -= player.speed;
+                if (keysPressed.right) player.x += player.speed;
+                player.x = Math.max(0, Math.min(gameCanvas.width - player.width, player.x));
+
+                // Generación de objetos (ritmo más tranquilo)
+                spawnTimer++;
+                const spawnRate = Math.max(36, 58 - Math.floor(score / 35));
+                if (spawnTimer >= spawnRate) {
+                    spawnFallingItem();
+                    spawnTimer = 0;
+                }
+
+                // Actualizar objetos y colisiones
+                for (let i = items.length - 1; i >= 0; i--) {
+                    const it = items[i];
+                    it.y += it.speed;
+                    it.wobble += 0.04;
+                    it.x += Math.sin(it.wobble) * 0.45;
+
+                    // Detección de colisión más generosa con el saco ancho
+                    const hitX = it.x > player.x - 10 && it.x < player.x + player.width + 10;
+                    const hitY = it.y + 16 > player.y && it.y - 16 < player.y + player.height;
+
+                    if (hitX && hitY) {
+                        if (it.type === 'coal') {
+                            lives--;
+                            playMagicSound('coal');
+                            addFloatingText('¡Carbón! -1 ❤️', it.x, it.y, '#f87171');
+                            updateGameHUD();
+                            if (lives <= 0) {
+                                items.splice(i, 1);
+                                endGame();
+                                return;
+                            }
+                        } else {
+                            score += it.points;
+                            playMagicSound(it.points >= 40 ? 'bonus' : 'catch');
+                            addFloatingText(`+${it.points}`, it.x, it.y, '#fde047');
+                            updateGameHUD();
+                        }
+                        items.splice(i, 1);
+                        continue;
+                    }
+
+                    // Eliminar si sale por abajo
+                    if (it.y > gameCanvas.height + 30) {
+                        items.splice(i, 1);
+                    }
+                }
+
+                // Actualizar textos flotantes
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y += ft.vy;
+                    ft.alpha -= 0.025;
+                    if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+                }
+            }
+
+            /* =====================================================================
+               8. PARTÍCULAS DE FONDO (ESTRELLAS Y CONFETI MÁGICO)
+            ===================================================================== */
+            const bgCanvas = document.getElementById('bgParticles');
+            const bgCtx = bgCanvas.getContext('2d');
+            let bgStars = [];
+            let confettiParticles = [];
+
+            function resizeBgCanvas() {
+                bgCanvas.width = window.innerWidth;
+                bgCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeBgCanvas);
+            resizeBgCanvas();
+
+            for (let i = 0; i < 75; i++) {
+                bgStars.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    r: Math.random() * 1.8 + 0.4,
+                    alpha: Math.random(),
+                    dAlpha: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+                    vy: Math.random() * 0.25 + 0.05
+                });
+            }
+
+            function launchConfettiBurst() {
+                const colors = ['#fbbf24', '#fde047', '#f43f5e', '#34d399', '#60a5fa', '#ffffff'];
+                for (let i = 0; i < 90; i++) {
+                    confettiParticles.push({
+                        x: bgCanvas.width / 2 + (Math.random() - 0.5) * 200,
+                        y: bgCanvas.height * 0.45,
+                        vx: (Math.random() - 0.5) * 14,
+                        vy: (Math.random() - 0.8) * 14,
+                        size: Math.random() * 7 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        alpha: 1,
+                        rotation: Math.random() * 360,
+                        vRot: (Math.random() - 0.5) * 10
+                    });
+                }
+            }
+
+            function renderBackgroundEffects() {
+                bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+                // Estrellas suaves
+                bgStars.forEach(s => {
+                    s.alpha += s.dAlpha;
+                    if (s.alpha <= 0.15 || s.alpha >= 1) s.dAlpha *= -1;
+                    s.y += s.vy;
+                    if (s.y > bgCanvas.height) {
+                        s.y = 0;
+                        s.x = Math.random() * bgCanvas.width;
+                    }
+                    bgCtx.beginPath();
+                    bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    bgCtx.fillStyle = `rgba(254, 243, 199, ${s.alpha})`;
+                    bgCtx.fill();
+                });
+
+                // Confeti dorado al desbloquear o enviar
+                for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                    const p = confettiParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35; // gravedad
+                    p.rotation += p.vRot;
+                    p.alpha -= 0.012;
+
+                    if (p.alpha <= 0) {
+                        confettiParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    bgCtx.save();
+                    bgCtx.globalAlpha = p.alpha;
+                    bgCtx.translate(p.x, p.y);
+                    bgCtx.rotate((p.rotation * Math.PI) / 180);
+                    bgCtx.fillStyle = p.color;
+                    bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    bgCtx.restore();
+                }
+            }
+
+            /* =====================================================================
+               9. BUCLE PRINCIPAL DE ANIMACIÓN
+            ===================================================================== */
+            function mainLoop() {
+                renderBackgroundEffects();
+                updateGameLogic();
+                drawGameScene();
+                requestAnimationFrame(mainLoop);
+            }
+
+            window.onload = () => {
+                resizeGameCanvas();
+                mainLoop();
+            };
+            // Fallback por si onload ya se disparó
+            mainLoop();
+        });
+    </script>
+</body>
+</html>

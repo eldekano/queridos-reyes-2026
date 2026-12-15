@@ -177,14 +177,15 @@
             </h1>
 
             <p class="max-w-2xl mx-auto text-slate-200 text-base sm:text-lg leading-relaxed font-light">
-                ¡Hola Majestades! Soy <strong class="text-gold-300 font-semibold">Rubén</strong>. Este año he puesto todo de mi parte, he trabajado duro y he intentado ser buena persona cada día. 
-                Antes de abrir mi carta oficial con los deseos para esta noche mágica, ¡ayudad a la Estrella de Oriente a recoger energía mágica para el viaje!
+                ¡Hola Majestades! Soy <strong class="text-gold-300 font-semibold">Rubén</strong>. Este año he intentado poner todo de mi parte, aunque siempre seguiré esforzándome por mejorar cada día. 
+                Sobre todo, creo que lo más importante es que nos tratemos con amor, nos escuchemos de verdad y nos respetemos siempre, para que cada año que venga sea aún mejor que el anterior. 
+                Antes de abrir mi carta oficial, os reto a echar una partidita a este jueguito... ¡a ver si sois capaces de conseguir el mínimo de puntos para desbloquearla!
             </p>
 
-            <!-- Contador Dinámico hacia la Noche de Reyes (5 de Enero) -->
+            <!-- Contador Dinámico hacia la Noche de Reyes (6 de Enero a las 00:00) -->
             <div class="max-w-xl mx-auto bg-night-900/80 backdrop-blur-md border border-gold-500/30 rounded-2xl p-4 sm:p-5 shadow-2xl">
                 <p class="text-xs uppercase tracking-[0.2em] text-gold-300/90 mb-3 font-semibold" id="countdownTitle">
-                    Cuenta atrás para la Cabalgata y Noche Mágica
+                    Cuenta atrás para la Noche de Reyes (6 de Enero • Madrid)
                 </p>
                 <div class="grid grid-cols-4 gap-2 sm:gap-4 text-center" id="countdownGrid">
                     <div class="bg-night-950/80 rounded-xl p-2.5 border border-gold-500/20">
@@ -625,15 +626,49 @@
             }
 
             /* =====================================================================
-               4. CONTADOR HACIA LA NOCHE DE REYES (5 DE ENERO)
+               4. CONTADOR HACIA LA NOCHE DE REYES (6 DE ENERO 00:00 - HORARIO MADRID)
             ===================================================================== */
-            function updateCountdown() {
-                const now = new Date();
-                let targetYear = now.getFullYear();
-                let reyesDate = new Date(targetYear, 0, 5, 19, 0, 0);
+            function getMadridNowParts() {
+                const formatter = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Europe/Madrid',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+                const parts = Object.fromEntries(
+                    formatter.formatToParts(new Date()).map(p => [p.type, p.value])
+                );
+                return {
+                    year: Number(parts.year),
+                    month: Number(parts.month),
+                    day: Number(parts.day),
+                    hour: Number(parts.hour) % 24,
+                    minute: Number(parts.minute),
+                    second: Number(parts.second)
+                };
+            }
 
-                if (now.getMonth() === 0 && (now.getDate() === 5 || now.getDate() === 6)) {
-                    document.getElementById('countdownTitle').textContent = '¡Sus Majestades ya están en camino esta noche!';
+            function updateCountdown() {
+                const madrid = getMadridNowParts();
+                const nowMadridAsUtc = Date.UTC(
+                    madrid.year,
+                    madrid.month - 1,
+                    madrid.day,
+                    madrid.hour,
+                    madrid.minute,
+                    madrid.second
+                );
+
+                // Objetivo: Noche de Reyes (00:00 del 6 de enero en horario de Madrid)
+                let targetYear = madrid.year;
+                let reyesMadridAsUtc = Date.UTC(targetYear, 0, 6, 0, 0, 0);
+
+                if (madrid.month === 1 && madrid.day === 6) {
+                    document.getElementById('countdownTitle').textContent = '¡Ya es Noche de Reyes! Sus Majestades están repartiendo regalos';
                     document.getElementById('cd-days').textContent = '00';
                     document.getElementById('cd-hours').textContent = '00';
                     document.getElementById('cd-mins').textContent = '00';
@@ -641,11 +676,11 @@
                     return;
                 }
 
-                if (now > reyesDate) {
-                    reyesDate = new Date(targetYear + 1, 0, 5, 19, 0, 0);
+                if (nowMadridAsUtc >= reyesMadridAsUtc) {
+                    reyesMadridAsUtc = Date.UTC(targetYear + 1, 0, 6, 0, 0, 0);
                 }
 
-                const diff = reyesDate - now;
+                const diff = reyesMadridAsUtc - nowMadridAsUtc;
                 const days = Math.floor(diff / (1000 * 60 * 60 * 24));
                 const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
                 const mins = Math.floor((diff / 1000 / 60) % 60);
